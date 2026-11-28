@@ -7,3 +7,7 @@ src/bin/
 *.iml
 .vscode/
 application-local.properties
+
+.env
+.env.*
+!.env.example

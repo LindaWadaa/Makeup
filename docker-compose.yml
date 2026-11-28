@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-makeup}
+      MYSQL_USER: ${MYSQL_USER:-makeup}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-change-me-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  app:
+    build: .
+    image: makeup:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: ${SERVER_PORT:-8081}
+      DB_URL: "jdbc:mysql://db:3306/${MYSQL_DATABASE:-makeup}?createDatabaseIfNotExist=true&serverTimezone=UTC"
+      DB_USERNAME: ${MYSQL_USER:-makeup}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-change-me}
+      SPRING_JPA_HIBERNATE_DDLAUTO: ${SPRING_JPA_HIBERNATE_DDLAUTO:-update}
+      JWT_SECRET: ${JWT_SECRET:-change-me-avec-au-moins-32-caracteres-000000}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-864000000}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    ports:
+      - "${SERVER_PORT:-8081}:${SERVER_PORT:-8081}"
+
+volumes:
+  db_data:

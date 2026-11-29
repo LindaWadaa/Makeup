@@ -1,3 +1,9 @@
+# MesMakeup — Backend
+
+Démarrage : `docker compose up -d --build` puis `curl http://localhost:8081/health`
+
+Docs : `API.md` · Fiche DevOps : `docs/fiche-soutenance.md`
+
 ﻿# Rapport Technique - MesMakeup (Backend + Frontend)
 
 ## 1. Vue d'ensemble

@@ -1,0 +1,34 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-makeup}
+      MYSQL_USER: ${MYSQL_USER:-makeup}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root}
+    volumes:
+      - staging_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-change-me-root}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+  api:
+    image: ghcr.io/lindawadaa/makeup:${IMAGE_TAG}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8081
+      DB_URL: ${DB_URL:-jdbc:mysql://db:3306/makeup?createDatabaseIfNotExist=true&serverTimezone=UTC}
+      DB_USERNAME: ${MYSQL_USER:-makeup}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-change-me}
+      SPRING_JPA_HIBERNATE_DDLAUTO: update
+      JWT_SECRET: ${JWT_SECRET:-change-me-avec-au-moins-32-caracteres-000000}
+    ports:
+      - "8081:8081"
+volumes:
+  staging_db:

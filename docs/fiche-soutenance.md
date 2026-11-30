@@ -16,7 +16,7 @@ Puis `curl http://localhost:8081/health` → {"status":"ok"}
 1. DB_URL invalide → wait-healthy.sh échoue. 2. Première erreur : docs/incident.md. 3. .env.deploy corrigé. 4. `bash scripts/rollback.sh v1.0.0`. 5. wait-healthy.sh affiche « staging sain ».
 
 Run vert : https://github.com/LindaWadaa/Makeup/actions/runs/46321543092
-Run rouge : A REMPLACER APRES LA PR ROUGE
+Run rouge : https://github.com/LindaWadaa/Makeup/actions/runs/46325876020
 
 ## Sécurité
 .env ignoré sauf .env.example (fictif), secrets via GITHUB_TOKEN, image non root, .dockerignore exclut .git et .env*, aucune image reconstruite sous un tag publié.
